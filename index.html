@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costo de Venta – MercadoLibre</title>
+    <style>
+        :root {
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-emerald-700: rgba(4, 120, 87, 1);
+            --color-rose-700: rgba(190, 18, 60, 1);
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-border: rgba(94, 82, 64, 0.2);
+            --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-charcoal-700: rgba(31, 33, 33, 1);
+                --color-charcoal-800: rgba(38, 40, 40, 1);
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-border: rgba(119, 124, 124, 0.3);
+            }
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.5;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        h2, h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 3rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+
+        .grid-3 {
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .grid-2 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(3, 1fr); }
+            h1 { font-size: 2.25rem; }
+        }
+
+        .card {
+            background: var(--color-surface);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        .label {
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--color-border);
+            border-radius: 0.75rem;
+            background: var(--color-surface);
+            color: var(--color-text);
+            font-size: 0.875rem;
+        }
+
+        input[type="number"]:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        input[type="number"]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+            cursor: pointer;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .summary-item {
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            background: rgba(245, 245, 245, 0.5);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .summary-item {
+                background: rgba(119, 124, 124, 0.15);
+            }
+        }
+
+        .summary-label {
+            color: var(--color-text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .summary-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .positive {
+            color: var(--color-emerald-700);
+        }
+
+        .negative {
+            color: var(--color-rose-700);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        th {
+            text-align: left;
+            color: var(--color-text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem 0.5rem 0;
+        }
+
+        td {
+            padding: 0.5rem 1rem 0.5rem 0;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .table-highlight {
+            background: rgba(245, 245, 245, 0.5);
+            font-weight: 600;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .table-highlight {
+                background: rgba(119, 124, 124, 0.15);
+            }
+        }
+
+        .table-total {
+            background: rgba(245, 245, 245, 0.8);
+            font-weight: 700;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .table-total {
+                background: rgba(119, 124, 124, 0.25);
+            }
+        }
+
+        .info-text {
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            margin-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            margin-top: 2rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .divider {
+            border-top: 1px solid var(--color-border);
+            margin: 0.75rem 0;
+        }
+
+        .space-y > * + * {
+            margin-top: 0.5rem;
+        }
+
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .overflow-auto {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculadora de Costo de Venta – MercadoLibre</h1>
+            <p class="subtitle">Argentina (formato $ es-AR). Editá tasas y umbrales según tu categoría.</p>
+        </header>
+
+        <div class="grid grid-2" style="margin-bottom: 3rem;">
+            <div class="card">
+                <h2>Entradas</h2>
+                <div class="space-y">
+                    <div class="input-row">
+                        <div class="label">Precio de venta (P)</div>
+                        <input type="number" id="price" value="35000" step="100" min="0">
+                    </div>
+                    <div class="input-row">
+                        <div class="label">Costo del producto</div>
+                        <input type="number" id="productCost" value="18000" step="100" min="0">
+                    </div>
+                    <div class="input-row">
+                        <div class="label">Envío (tu costo)</div>
+                        <input type="number" id="shippingCost" value="0" step="100" min="0">
+                    </div>
+                    <div class="input-row">
+                        <div class="label">Otros costos (packaging, prep, etc.)</div>
+                        <input type="number" id="otherCosts" value="0" step="100" min="0">
+                    </div>
+                    <div class="input-row">
+                        <div class="label">Impuestos (percepción, IIBB, etc.)</div>
+                        <input type="number" id="taxes" value="0" step="100" min="0">
+                    </div>
+                    <div class="input-row">
+                        <div class="label">Comisión ML (%)</div>
+                        <div class="flex-row">
+                            <input type="number" id="mlRate" value="17" step="0.1" min="0" max="100">
+                            <span style="color: var(--color-text-secondary);">%</span>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="input-row">
+                        <div class="label">Penalidad por umbral (envío gratis)</div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="applyThreshold" checked>
+                            <label for="applyThreshold" style="font-size: 0.875rem;">Aplicar si P ≥ umbral</label>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="label">Umbral (P ≥)</div>
+                        <input type="number" id="threshold" value="35000" step="500" min="0">
+                    </div>
+                    <div class="input-row">
+                        <div class="label">Penalidad fija (p. ej. envío $)</div>
+                        <input type="number" id="thresholdPenalty" value="5000" step="100" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Resumen actual</h2>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Precio</div>
+                        <div class="summary-value" id="displayPrice">$35.000</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Comisión ML</div>
+                        <div class="summary-value" id="displayCommission">$5.950</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Penalidad umbral</div>
+                        <div class="summary-value" id="displayPenalty">$5.000</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Envío + Otros + Impuestos</div>
+                        <div class="summary-value" id="displayOther">$0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Ingreso neto (sin costo producto)</div>
+                        <div class="summary-value" id="displayNetRevenue">$24.050</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Utilidad</div>
+                        <div class="summary-value" id="displayProfit">$6.050</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Margen sobre precio</div>
+                        <div class="summary-value" id="displayMargin">17.29%</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Markup sobre costo</div>
+                        <div class="summary-value" id="displayMarkup">33.61%</div>
+                    </div>
+                </div>
+                <p class="info-text" id="formulaText">
+                    Fórmulas: comisión = P × tasa; penalidad = P ≥ $35.000 ? $5.000 : 0. Utilidad = P − comisión − penalidad − envío − otros − impuestos − costo producto.
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-3" style="margin-bottom: 3rem;">
+            <div class="card">
+                <h3>Punto de equilibrio (utilidad = 0)</h3>
+                <ul style="font-size: 0.875rem; list-style: none;">
+                    <li style="margin-bottom: 0.5rem;">
+                        <span class="label">P sin cruzar umbral:</span>
+                        <span style="margin-left: 0.5rem; font-weight: 600;" id="breakEvenBelow">—</span>
+                    </li>
+                    <li>
+                        <span class="label">P cruzando umbral:</span>
+                        <span style="margin-left: 0.5rem; font-weight: 600;" id="breakEvenAbove">—</span>
+                    </li>
+                </ul>
+                <p class="info-text">Se muestran ambos escenarios por la penalidad de umbral.</p>
+            </div>
+
+            <div class="card">
+                <h3>Precio para margen objetivo</h3>
+                <div class="flex-row" style="margin-bottom: 0.5rem;">
+                    <input type="number" id="targetMarginPct" value="20" step="0.5" min="0" style="flex: 1;">
+                    <span style="color: var(--color-text-secondary); font-size: 0.875rem;">% de margen sobre precio</span>
+                </div>
+                <div style="font-size: 0.875rem;">
+                    <div class="label">Precio sugerido:</div>
+                    <div class="summary-value" id="targetMarginPrice" style="margin-top: 0.25rem;">—</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Precio para utilidad objetivo</h3>
+                <div class="flex-row" style="margin-bottom: 0.5rem;">
+                    <input type="number" id="targetProfit" value="0" step="500" style="flex: 1;">
+                    <span style="color: var(--color-text-secondary); font-size: 0.875rem;">$ utilidad deseada</span>
+                </div>
+                <div style="font-size: 0.875rem;">
+                    <div class="label">Precio sugerido:</div>
+                    <div class="summary-value" id="targetProfitPrice" style="margin-top: 0.25rem;">—</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Detalle de costos</h3>
+            <div class="overflow-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th>Monto</th>
+                            <th>Notas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            Hecho para vendedores de MercadoLibre AR. Ajustá tasas y umbrales según tu categoría o promoción vigente.
+        </footer>
+    </div>
+
+    <script>
+        const nf = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+        const pf = (n) => `${n.toFixed(2)}%`;
+
+        function getInputs() {
+            return {
+                price: parseFloat(document.getElementById('price').value) || 0,
+                productCost: parseFloat(document.getElementById('productCost').value) || 0,
+                shippingCost: parseFloat(document.getElementById('shippingCost').value) || 0,
+                otherCosts: parseFloat(document.getElementById('otherCosts').value) || 0,
+                taxes: parseFloat(document.getElementById('taxes').value) || 0,
+                mlRate: parseFloat(document.getElementById('mlRate').value) || 0,
+                applyThreshold: document.getElementById('applyThreshold').checked,
+                threshold: parseFloat(document.getElementById('threshold').value) || 0,
+                thresholdPenalty: parseFloat(document.getElementById('thresholdPenalty').value) || 0,
+                targetMarginPct: parseFloat(document.getElementById('targetMarginPct').value) || 0,
+                targetProfit: parseFloat(document.getElementById('targetProfit').value) || 0
+            };
+        }
+
+        function calcFor(p, inputs) {
+            const commission = (inputs.mlRate / 100) * p;
+            const penalty = inputs.applyThreshold && p >= inputs.threshold ? inputs.thresholdPenalty : 0;
+            const netRevenue = p - commission - penalty - inputs.shippingCost - inputs.otherCosts - inputs.taxes;
+            const profit = netRevenue - inputs.productCost;
+            const marginOnPrice = p > 0 ? profit / p : 0;
+            const markupOnCost = inputs.productCost > 0 ? profit / inputs.productCost : 0;
+            
+            return {
+                price: p,
+                commission,
+                penalty,
+                shipping: inputs.shippingCost,
+                other: inputs.otherCosts,
+                taxes: inputs.taxes,
+                productCost: inputs.productCost,
+                netRevenue,
+                profit,
+                marginOnPrice,
+                markupOnCost
+            };
+        }
+
+        function solveForProfit(targetProfit, preferAboveThreshold, inputs) {
+            let lo = 1;
+            let hi = 10000000;
+            
+            if (preferAboveThreshold) {
+                lo = Math.max(lo, inputs.threshold + 1);
+            } else {
+                hi = Math.min(hi, Math.max(inputs.threshold - 1, 2));
+            }
+            
+            if (lo >= hi) {
+                lo = 1;
+                hi = 10000000;
+            }
+
+            const f = (x) => calcFor(x, inputs).profit - targetProfit;
+            
+            let flo = f(lo);
+            let fhi = f(hi);
+            let tries = 0;
+            
+            while (flo * fhi > 0 && tries < 30) {
+                lo = Math.max(1, lo / 2);
+                hi = hi * 2;
+                flo = f(lo);
+                fhi = f(hi);
+                tries++;
+            }
+
+            if (flo * fhi > 0) return null;
+
+            for (let i = 0; i < 80; i++) {
+                const mid = (lo + hi) / 2;
+                const fm = f(mid);
+                if (Math.abs(fm) < 0.5) return mid;
+                if (flo * fm <= 0) {
+                    hi = mid;
+                    fhi = fm;
+                } else {
+                    lo = mid;
+                    flo = fm;
+                }
+            }
+            return (lo + hi) / 2;
+        }
+
+        function updateDisplay() {
+            const inputs = getInputs();
+            const breakdown = calcFor(inputs.price, inputs);
+
+            document.getElementById('displayPrice').textContent = nf.format(breakdown.price);
+            document.getElementById('displayCommission').textContent = nf.format(breakdown.commission);
+            document.getElementById('displayPenalty').textContent = nf.format(breakdown.penalty);
+            document.getElementById('displayOther').textContent = nf.format(breakdown.shipping + breakdown.other + breakdown.taxes);
+            document.getElementById('displayNetRevenue').textContent = nf.format(breakdown.netRevenue);
+            
+            const profitEl = document.getElementById('displayProfit');
+            profitEl.textContent = nf.format(breakdown.profit);
+            profitEl.className = 'summary-value ' + (breakdown.profit >= 0 ? 'positive' : 'negative');
+            
+            document.getElementById('displayMargin').textContent = pf(breakdown.marginOnPrice * 100);
+            document.getElementById('displayMarkup').textContent = pf(breakdown.markupOnCost * 100);
+
+            // Formula text
+            const formulaText = `Fórmulas: comisión = P × tasa; penalidad = ${
+                inputs.applyThreshold 
+                    ? `P ≥ ${nf.format(inputs.threshold)} ? ${nf.format(inputs.thresholdPenalty)} : 0` 
+                    : 'no aplica'
+            }. Utilidad = P − comisión − penalidad − envío − otros − impuestos − costo producto.`;
+            document.getElementById('formulaText').textContent = formulaText;
+
+            // Break even
+            const breakEvenBelow = solveForProfit(0, false, inputs);
+            const breakEvenAbove = solveForProfit(0, true, inputs);
+            document.getElementById('breakEvenBelow').textContent = breakEvenBelow ? nf.format(breakEvenBelow) : '—';
+            document.getElementById('breakEvenAbove').textContent = breakEvenAbove ? nf.format(breakEvenAbove) : '—';
+
+            // Target margin price
+            const t = inputs.targetMarginPct / 100;
+            const solveMargin = (preferAbove) => {
+                const g = (x) => calcFor(x, inputs).profit - t * x;
+                let lo = 1, hi = 10000000;
+                
+                if (preferAbove) {
+                    lo = Math.max(lo, inputs.threshold + 1);
+                } else {
+                    hi = Math.min(hi, Math.max(inputs.threshold - 1, 2));
+                }
+                
+                if (lo >= hi) {
+                    lo = 1;
+                    hi = 10000000;
+                }
+
+                let flo = g(lo), fhi = g(hi);
+                let tries = 0;
+                
+                while (flo * fhi > 0 && tries < 30) {
+                    lo = Math.max(1, lo / 2);
+                    hi = hi * 2;
+                    flo = g(lo);
+                    fhi = g(hi);
+                    tries++;
+                }
+                
+                if (flo * fhi > 0) return null;
+                
+                for (let i = 0; i < 80; i++) {
+                    const mid = (lo + hi) / 2;
+                    const fm = g(mid);
+                    if (Math.abs(fm) < 0.5) return mid;
+                    if (flo * fm <= 0) {
+                        hi = mid;
+                        fhi = fm;
+                    } else {
+                        lo = mid;
+                        flo = fm;
+                    }
+                }
+                return (lo + hi) / 2;
+            };
+
+            const marginBelow = solveMargin(false);
+            const marginAbove = solveMargin(true);
+            let targetMarginPrice = null;
+            
+            if (marginBelow !== null && marginAbove !== null) {
+                targetMarginPrice = Math.abs(marginBelow - inputs.price) <= Math.abs(marginAbove - inputs.price) 
+                    ? marginBelow 
+                    : marginAbove;
+            } else {
+                targetMarginPrice = marginBelow ?? marginAbove;
+            }
+            
+            document.getElementById('targetMarginPrice').textContent = targetMarginPrice ? nf.format(targetMarginPrice) : '—';
+
+            // Target profit price
+            const profitBelow = solveForProfit(inputs.targetProfit, false, inputs);
+            const profitAbove = solveForProfit(inputs.targetProfit, true, inputs);
+            let targetProfitPrice = null;
+            
+            if (profitBelow !== null && profitAbove !== null) {
+                targetProfitPrice = Math.abs(profitBelow - inputs.price) <= Math.abs(profitAbove - inputs.price) 
+                    ? profitBelow 
+                    : profitAbove;
+            } else {
+                targetProfitPrice = profitBelow ?? profitAbove;
+            }
+            
+            document.getElementById('targetProfitPrice').textContent = targetProfitPrice ? nf.format(targetProfitPrice) : '—';
+
+            // Detail table
+            const tbody = document.getElementById('detailTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td>Precio</td>
+                    <td>${nf.format(breakdown.price)}</td>
+                    <td>—</td>
+                </tr>
+                <tr>
+                    <td>Comisión ML</td>
+                    <td>${nf.format(breakdown.commission)}</td>
+                    <td>${inputs.mlRate}%</td>
+                </tr>
+                <tr>
+                    <td>Penalidad umbral</td>
+                    <td>${nf.format(breakdown.penalty)}</td>
+                    <td>${inputs.applyThreshold ? `P ≥ ${nf.format(inputs.threshold)} → ${nf.format(inputs.thresholdPenalty)}` : 'No aplica'}</td>
+                </tr>
+                <tr>
+                    <td>Envío</td>
+                    <td>${nf.format(breakdown.shipping)}</td>
+                    <td>Tu costo</td>
+                </tr>
+                <tr>
+                    <td>Otros costos</td>
+                    <td>${nf.format(breakdown.other)}</td>
+                    <td>Empaque, logística, etc.</td>
+                </tr>
+                <tr>
+                    <td>Impuestos</td>
+                    <td>${nf.format(breakdown.taxes)}</td>
+                    <td>Percepciones/IIBB/etc.</td>
+                </tr>
+                <tr class="table-highlight">
+                    <td>Ingreso neto (sin costo producto)</td>
+                    <td>${nf.format(breakdown.netRevenue)}</td>
+                    <td>P − comisión − penalidad − costos</td>
+                </tr>
+                <tr>
+                    <td>Costo del producto</td>
+                    <td>${nf.format(breakdown.productCost)}</td>
+                    <td>—</td>
+                </tr>
+                <tr class="table-total">
+                    <td>Utilidad</td>
+                    <td class="${breakdown.profit >= 0 ? 'positive' : 'negative'}">${nf.format(breakdown.profit)}</td>
+                    <td>Margen: ${pf(breakdown.marginOnPrice * 100)} (sobre precio)</td>
+                </tr>
+            `;
+
+            // Update disabled states
+            document.getElementById('threshold').disabled = !inputs.applyThreshold;
+            document.getElementById('thresholdPenalty').disabled = !inputs.applyThreshold;
+        }
+
+        // Add event listeners
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', updateDisplay);
+            input.addEventListener('change', updateDisplay);
+        });
+
+        // Initial calculation
+        updateDisplay();
+    </script>
+</body>
+</html>
